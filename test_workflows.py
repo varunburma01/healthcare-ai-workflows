@@ -22,4 +22,23 @@ class Tests(unittest.TestCase):
     def test_unknown(self):self.assertIsNone(retrieve('unrelated query')['source'])
     def test_ambiguous(self):self.assertIsNone(retrieve('billing insurance')['source'])
     def test_empty(self):self.assertIsNone(retrieve('')['source'])
-if __name__=='__main__':unittest.main(verbosity=2)
+    def test_conflict(self):
+        self.s.confirm(self.a)
+        b=self.s.propose('other','2027-01-20T09:00:00')
+        with self.assertRaises(ValueError): self.s.confirm(b)
+        self.assertEqual(b.state,State.PENDING)
+        self.assertNotIn('other',self.s.calendar)
+    def test_date_without_time(self):
+        with self.assertRaises(ValueError): self.s.propose('demo','2027-01-20')
+    def test_offset_rejected(self):
+        with self.assertRaises(ValueError): self.s.propose('demo','2027-01-20T09:00+01:00')
+    def test_ticket_immutable(self):
+        from dataclasses import FrozenInstanceError
+        with self.assertRaises(FrozenInstanceError): self.a.slot='2027-01-21T09:00'
+    def test_rebook_frees_old_slot(self):
+        self.s.confirm(self.a)
+        self.s.confirm(self.s.propose('demo','2027-01-21T09:00'))
+        other=self.s.propose('other','2027-01-20T09:00')
+        self.s.confirm(other)
+        self.assertEqual(other.state,State.CHANGED)
+if __name__=='__main__' :unittest.main(verbosity=2)

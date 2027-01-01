@@ -11,7 +11,7 @@ def retrieve(question):
     if not ranked[0][0] or ranked[0][0]==ranked[1][0]: return {"source":None,"answer":"Insufficient or ambiguous evidence. Refer to staff."}
     _,key,answer=ranked[0];return {"source":key,"answer":answer}
 class State(str,Enum): PENDING="awaiting_confirmation"; CHANGED="simulated_update"; CANCELLED="cancelled"
-@dataclass
+@dataclass(frozen=True)
 class Request:
     appointment_id:str
     slot:str
@@ -20,14 +20,26 @@ class Scheduler:
     def __init__(self):self.requests={};self.calendar={}
     def propose(self,appointment_id,slot):
         if not isinstance(appointment_id,str) or not appointment_id.strip(): raise ValueError("Appointment ID required")
-        datetime.fromisoformat(slot)
+        if not isinstance(slot, str) or 'T' not in slot:
+            raise ValueError("Use an ISO local date and time")
+        parsed = datetime.fromisoformat(slot)
+        if parsed.tzinfo is not None:
+            raise ValueError("Demo uses local times without timezone offsets")
+        slot = parsed.isoformat(timespec="seconds")
+        appointment_id = appointment_id.strip()
         ticket=Request(appointment_id,slot); self.requests[appointment_id]=ticket; return ticket
     def confirm(self,ticket):
         if self.requests.get(ticket.appointment_id) is not ticket: raise ValueError("Stale confirmation")
         if ticket.state is State.CANCELLED: raise ValueError("Cancelled request")
-        self.calendar[ticket.appointment_id]=ticket.slot;ticket.state=State.CHANGED;return ticket
+        if ticket.state is State.CHANGED:
+            return ticket
+        if any(key != ticket.appointment_id and slot == ticket.slot for key, slot in self.calendar.items()):
+            raise ValueError("Slot already reserved")
+        self.calendar[ticket.appointment_id]=ticket.slot
+        object.__setattr__(ticket, "state", State.CHANGED)
+        return ticket
     def cancel(self,ticket):
         if self.requests.get(ticket.appointment_id) is not ticket or ticket.state is not State.PENDING:raise ValueError("Only active pending requests may be cancelled")
-        ticket.state=State.CANCELLED
+        object.__setattr__(ticket, "state", State.CANCELLED)
 if __name__=='__main__':
     scheduler=Scheduler();ticket=scheduler.propose('example','2027-01-20T09:00');print(ticket);print(scheduler.confirm(ticket));print(retrieve('billing invoice'))

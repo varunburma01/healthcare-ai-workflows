@@ -1,8 +1,8 @@
-# Engineering and reproduction guide
+# Confirmation state machine
 
-## Architecture
+## Design
 
-Proposal → pending → explicit confirmation → fictional calendar; question → policy lookup.
+Proposals create immutable request tickets. Explicit confirmation checks request identity, cancellation and existing slot conflicts; committing a changed appointment replaces its previous slot. Timestamp input is canonicalized to local seconds, with timezone offsets rejected to avoid ambiguous semantics.
 
 ## Reproduce
 
@@ -21,9 +21,12 @@ docker build -t portfolio-demo .
 docker run --rm portfolio-demo
 ```
 
-## Release gates
+## Evidence and boundaries
 
-- The workflow runs actual tests and builds the container; check Actions for run status. A checked-in workflow does not establish a passing result.
-- Review dependencies and scan for secrets before publishing.
-- Keep private until the repository owner approves public visibility.
-- This AI-assisted demo is not a production deployment or evidence of independent candidate implementation.
+19 local checks exercise stale confirmations, cancelled requests, conflict, immutable tickets, timestamp validation and rebooking. Lexical policy retrieval abstains on ties and unsupported questions.
+
+## Next validation
+
+Persist request IDs and audit records; model time zones, appointment durations and clinician-specific availability before any real integration.
+
+See [CI runs](https://github.com/varunburma01/healthcare-ai-workflows/actions) for commit-specific test and container status.
