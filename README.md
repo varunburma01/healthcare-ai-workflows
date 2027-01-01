@@ -13,3 +13,6 @@ Python 3.10+; standard library only. `python workflows.py` and `python -m unitte
 
 ## Next steps
 Build a reviewed UI, add persistent request IDs, conflict detection and audit events, then separately integrate speech and an LLM adapter with mocked tests and opt-in live validation. Human review remains required.
+
+## Engineering guide
+See [engineering and reproduction guide](ENGINEERING.md) for CI, container usage, and release gates.
