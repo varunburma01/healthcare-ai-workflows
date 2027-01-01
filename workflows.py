@@ -1,22 +1,33 @@
-"""AI-assisted healthcare workflow starter. Fictional records, no real PHI.
-Demonstrates text-based appointment intake, local policy retrieval, and confirmation.
-Not a voice interface, clinical system, LLM, or live billing RAG service.
-Run python workflows.py for small local assertions and examples.
-"""
-POLICIES={"billing":"For a fictional bill, contact the demo billing desk.","appointments":"Appointment changes require explicit confirmation.","insurance":"Ask the insurer about benefits; do not infer coverage."}
-
+"""Fictional appointment workflow and grounded policy lookup. No clinical decisions."""
+from dataclasses import dataclass
+from datetime import datetime
+from enum import Enum
+import re
+POLICIES={"billing":("billing bill invoice payment","For the fictional invoice, contact the demo billing desk."),"appointments":("appointment reschedule cancel booking","Changes require explicit confirmation."),"insurance":("insurance coverage benefits insurer","Ask the insurer about benefits; do not infer coverage."),"privacy":("privacy records data contact","Use the demo staff channel for record requests.")}
 def retrieve(question):
-    words=set(question.lower().split())
-    matches=[(len(words & set((k+' '+v.lower()).split())),k,v) for k,v in POLICIES.items()]
-    score,key,text=max(matches)
-    return {"source":key,"answer":text} if score else {"source":None,"answer":"No matching policy. Refer to staff."}
-
-def request_change(appointment_id, proposed_slot, confirmed=False):
-    if not appointment_id or not proposed_slot: raise ValueError("Required fields missing")
-    return {"appointment":appointment_id,"slot":proposed_slot,"status":"simulated update" if confirmed else "awaiting confirmation"}
-
-if __name__=="__main__":
-    assert request_change('demo-1','2027-01-20T09:00')['status']=='awaiting confirmation'
-    assert retrieve('billing')['source']=='billing'
-    print(request_change('demo-1','2027-01-20T09:00'))
-    print(retrieve('billing'))
+    if not isinstance(question,str) or not question.strip(): return {"source":None,"answer":"Ask a policy question."}
+    tokens=set(re.findall(r"[a-z]+",question.lower()))
+    ranked=sorted(((len(tokens & set(words.split())),key,answer) for key,(words,answer) in POLICIES.items()),reverse=True)
+    if not ranked[0][0] or ranked[0][0]==ranked[1][0]: return {"source":None,"answer":"Insufficient or ambiguous evidence. Refer to staff."}
+    _,key,answer=ranked[0];return {"source":key,"answer":answer}
+class State(str,Enum): PENDING="awaiting_confirmation"; CHANGED="simulated_update"; CANCELLED="cancelled"
+@dataclass
+class Request:
+    appointment_id:str
+    slot:str
+    state:State=State.PENDING
+class Scheduler:
+    def __init__(self):self.requests={};self.calendar={}
+    def propose(self,appointment_id,slot):
+        if not isinstance(appointment_id,str) or not appointment_id.strip(): raise ValueError("Appointment ID required")
+        datetime.fromisoformat(slot)
+        ticket=Request(appointment_id,slot); self.requests[appointment_id]=ticket; return ticket
+    def confirm(self,ticket):
+        if self.requests.get(ticket.appointment_id) is not ticket: raise ValueError("Stale confirmation")
+        if ticket.state is State.CANCELLED: raise ValueError("Cancelled request")
+        self.calendar[ticket.appointment_id]=ticket.slot;ticket.state=State.CHANGED;return ticket
+    def cancel(self,ticket):
+        if self.requests.get(ticket.appointment_id) is not ticket or ticket.state is not State.PENDING:raise ValueError("Only active pending requests may be cancelled")
+        ticket.state=State.CANCELLED
+if __name__=='__main__':
+    scheduler=Scheduler();ticket=scheduler.propose('example','2027-01-20T09:00');print(ticket);print(scheduler.confirm(ticket));print(retrieve('billing invoice'))

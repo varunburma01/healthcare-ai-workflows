@@ -1,0 +1,22 @@
+Command: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python -m unittest -v test_workflows
+Exit code: 0
+
+test_ambiguous (test_workflows.Tests.test_ambiguous) ... ok
+test_appointment (test_workflows.Tests.test_appointment) ... ok
+test_bad_date (test_workflows.Tests.test_bad_date) ... ok
+test_billing (test_workflows.Tests.test_billing) ... ok
+test_cancel (test_workflows.Tests.test_cancel) ... ok
+test_changed_slot (test_workflows.Tests.test_changed_slot) ... ok
+test_confirm (test_workflows.Tests.test_confirm) ... ok
+test_empty (test_workflows.Tests.test_empty) ... ok
+test_insurance (test_workflows.Tests.test_insurance) ... ok
+test_missing_id (test_workflows.Tests.test_missing_id) ... ok
+test_pending (test_workflows.Tests.test_pending) ... ok
+test_privacy (test_workflows.Tests.test_privacy) ... ok
+test_repeat_confirm (test_workflows.Tests.test_repeat_confirm) ... ok
+test_unknown (test_workflows.Tests.test_unknown) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.001s
+
+OK
