@@ -1,6 +1,6 @@
 # Healthcare Administrative Workflow Simulator
 
-AI-assisted educational prototype using fictional records only. Demonstrates confirmation-gated simulated appointment changes and grounded policy lookup. No real healthcare system, real PHI, medical diagnosis, voice assistant, live LLM, or external calendar integration.
+This project explores a practical administrative problem: an appointment should not change until the user confirms the proposed action. A small policy lookup routes uncertain questions to staff. All records and actions are fictional. No real healthcare system, real PHI, medical diagnosis, voice assistant, live LLM, or external calendar integration.
 
 ## Run
 Python 3.10+; standard library only. `python workflows.py` and `python -m unittest -v test_workflows`.
@@ -16,3 +16,6 @@ Build a reviewed UI, add persistent request IDs, conflict detection and audit ev
 
 ## Engineering guide
 See [engineering and reproduction guide](ENGINEERING.md) for CI, container usage, and release gates.
+
+## Development note
+This simulator was developed with AI assistance. The recorded tests cover the demonstration, not a production workflow or independent candidate implementation.
