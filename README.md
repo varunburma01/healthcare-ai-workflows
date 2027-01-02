@@ -22,3 +22,5 @@ This simulator was developed with AI assistance. The recorded tests cover the de
 
 ### January 2027 workflow update
 19 local tests passed after introducing immutable tickets, canonical local timestamps, slot conflict checks and rebooking. This remains a single resource simulator.
+
+Personal reproduction and extension tasks: [contribution record](https://github.com/varunburma01/portfolio-project-roadmap/blob/main/CONTRIBUTIONS.md#healthcare-workflows).
